@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brew Haven Cafe</title>
+
+<style>
+*{
+  margin:0; padding:0; box-sizing:border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+body{color:#333; line-height:1.6;}
+
+header{
+  background:#4b2e2e;
+  color:#fff;
+  padding:1rem 2rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky;
+  top:0;
+}
+nav ul{list-style:none; display:flex; gap:1.5rem;}
+nav a:hover{color:#f4c27a;}
+
+.hero{
+  background:url('https://images.unsplash.com/photo-1509042239860-f550ce710b93') center/cover;
+  height:90vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#fff;
+  text-align:center;
+}
+
+.btn{
+  background:#f4c27a;
+  color:#4b2e2e;
+  padding:0.5rem 1rem;
+  border:none;
+  border-radius:5px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+section{
+  padding:4rem 2rem;
+  max-width:1100px;
+  margin:auto;
+}
+
+h2{text-align:center; margin-bottom:2rem; color:#4b2e2e;}
+
+.menu-items{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:2rem;
+}
+
+.menu-card{
+  border:1px solid #ddd;
+  border-radius:10px;
+  padding:1.5rem;
+  text-align:center;
+  box-shadow:0 5px 10px rgba(0,0,0,0.15);
+}
+
+.menu-card img{
+  width:100%;
+  height:180px;
+  object-fit:cover;
+  border-radius:8px;
+}
+
+.cart{
+  background:#f9f5f2;
+  padding:2rem;
+  border-radius:10px;
+}
+
+.cart li{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#fff;
+  padding:0.6rem;
+  margin:0.5rem 0;
+  border-radius:5px;
+}
+
+.qty-btn{
+  padding:0.2rem 0.5rem;
+  margin:0 5px;
+  background:#4b2e2e;
+  color:#fff;
+  border:none;
+  border-radius:3px;
+  cursor:pointer;
+}
+
+.remove-btn{
+  background:crimson;
+  color:#fff;
+  border:none;
+  padding:0.3rem 0.6rem;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+footer{
+  background:#4b2e2e;
+  color:#fff;
+  text-align:center;
+  padding:1rem;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Brew Haven Cafe</h1>
+  <nav>
+    <ul>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#cart">Cart</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="hero">
+  <div>
+    <h2>Fresh Coffee. Cozy Vibes.</h2>
+    <p>Your neighborhood cafe</p>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+<h2>Our Menu</h2>
+<div class="menu-items">
+
+<div class="menu-card">
+<img src="https://images.unsplash.com/photo-1510707577719-ae7c14805e3a">
+<h3>Espresso</h3>
+<p>₹120</p>
+<button class="btn" onclick="addToCart('Espresso',120)">Add to Cart</button>
+</div>
+
+<div class="menu-card">
+<img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93">
+<h3>Cappuccino</h3>
+<p>₹160</p>
+<button class="btn" onclick="addToCart('Cappuccino',160)">Add to Cart</button>
+</div>
+
+<div class="menu-card">
+<img src="https://images.unsplash.com/photo-1498804103079-a6351b050096">
+<h3>Cold Brew</h3>
+<p>₹180</p>
+<button class="btn" onclick="addToCart('Cold Brew',180)">Add to Cart</button>
+</div>
+
+<div class="menu-card">
+<img src="https://images.unsplash.com/photo-1509440159596-0249088772ff">
+<h3>Pastries</h3>
+<p>₹150</p>
+<button class="btn" onclick="addToCart('Pastries',150)">Add to Cart</button>
+</div>
+
+</div>
+</section>
+
+<!-- CART -->
+<section id="cart" class="cart">
+<h2>Your Cart</h2>
+<ul id="cartItems"></ul>
+
+<p id="subtotal"></p>
+<p id="gst"></p>
+<p id="discount"></p>
+<h3 id="grandTotal"></h3>
+</section>
+
+<section id="contact">
+<h2>Contact</h2>
+<p style="text-align:center;">📍 Bengaluru | 📞 9876543210</p>
+</section>
+
+<footer>
+<p>© 2025 Brew Haven Cafe | Student Portfolio Project</p>
+</footer>
+
+<script>
+let cart = [];
+
+function addToCart(item, price){
+  let found = cart.find(c => c.item === item);
+  if(found){
+    found.qty++;
+  } else {
+    cart.push({item, price, qty:1});
+  }
+  updateCart();
+}
+
+function updateQty(index, change){
+  cart[index].qty += change;
+  if(cart[index].qty <= 0) cart.splice(index,1);
+  updateCart();
+}
+
+function updateCart(){
+  let list = document.getElementById("cartItems");
+  let subtotal = 0;
+  list.innerHTML = "";
+
+  cart.forEach((c,i)=>{
+    let itemTotal = c.price * c.qty;
+    subtotal += itemTotal;
+
+    let li = document.createElement("li");
+    li.innerHTML = `
+      ${c.item} - ₹${c.price} × ${c.qty}
+      <div>
+        <button class="qty-btn" onclick="updateQty(${i},1)">+</button>
+        <button class="qty-btn" onclick="updateQty(${i},-1)">−</button>
+        <button class="remove-btn" onclick="updateQty(${i},-${c.qty})">❌</button>
+      </div>
+    `;
+    list.appendChild(li);
+  });
+
+  let gst = subtotal * 0.05;
+  let discount = subtotal >= 500 ? subtotal * 0.10 : 0;
+  let grandTotal = subtotal + gst - discount;
+
+  document.getElementById("subtotal").innerText = "Subtotal: ₹" + subtotal;
+  document.getElementById("gst").innerText = "GST (5%): ₹" + gst.toFixed(2);
+  document.getElementById("discount").innerText = "Discount: ₹" + discount.toFixed(2);
+  document.getElementById("grandTotal").innerText = "Grand Total: ₹" + grandTotal.toFixed(2);
+}
+</script>
+
+</body>
+</html>
